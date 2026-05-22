@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Outlet, useLocation, Navigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { User, Role } from '@/src/types';
 import { motion, AnimatePresence } from 'motion/react';
+import { CommandPalette } from '../ui/CommandPalette';
 
 interface MainLayoutProps {
   user: User | null;
@@ -13,7 +14,14 @@ interface MainLayoutProps {
 export const MainLayout: React.FC<MainLayoutProps> = ({ user, onLogout }) => {
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
-  const [theme, setTheme] = React.useState<'light' | 'dark'>('light');
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+  // Persist theme to localStorage
+  const [theme, setTheme] = React.useState<'light' | 'dark'>(() => {
+    const saved = localStorage.getItem('practicum_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
 
   React.useEffect(() => {
     if (theme === 'dark') {
@@ -21,6 +29,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ user, onLogout }) => {
     } else {
       document.documentElement.classList.remove('dark');
     }
+    localStorage.setItem('practicum_theme', theme);
   }, [theme]);
 
   const toggleTheme = () => setTheme(prev => prev === 'light' ? 'dark' : 'light');
@@ -37,8 +46,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ user, onLogout }) => {
     const key = path.split('/').filter(p => p !== '').pop() || '';
     const subtitles: Record<string, string> = {
       'student': 'Track your practicum progress and submissions',
-      'admin': 'System overview and management tools',
-      'adviser': 'Monitor and review student submissions',
+      'admin': 'System overview and practicum management tools',
+      'adviser': 'Review and manage student document submissions',
       'resume': 'Upload your professional CV for adviser review',
       'consent': 'Submit your signed parent or guardian consent form',
       'moa': 'Submit the signed Memorandum of Agreement',
@@ -50,14 +59,15 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ user, onLogout }) => {
       'completion': 'Upload your letter of recognition and OJT certification',
       'notifications': 'Recent alerts, feedback, and system updates',
       'profile': 'Manage your account and personal information',
-      'monitoring': 'Real-time system and student activity tracking',
-      'users': 'Manage user accounts and permissions',
-      'documents': 'Review and verify submitted documents',
-      'reports': 'Generate compliance and progress reports',
-      'review': 'Review pending student document submissions',
-      'approvals': 'View previously approved documents',
-      'students': 'View and manage assigned student records',
-      'settings': 'Configure system preferences',
+      'monitoring': 'System events, login activity, and alert history',
+      'templates': 'Upload and manage official practicum document forms',
+      'users': 'Manage student and adviser account records',
+      'documents': 'Verify and validate submitted practicum documents',
+      'reports': 'Practicum compliance and completion reports',
+      'review': 'Review and annotate pending student documents',
+      'approvals': 'Previously approved and verified documents',
+      'students': 'View progress of assigned practicum students',
+      'settings': 'Configure system preferences and policies',
     };
     return subtitles[key];
   };
@@ -69,6 +79,13 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ user, onLogout }) => {
 
   return (
     <div className="min-h-screen flex bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 selection:bg-zinc-950 dark:selection:bg-white selection:text-white dark:selection:text-zinc-950 relative transition-colors duration-300">
+      <CommandPalette 
+        isOpen={isCommandPaletteOpen} 
+        setIsOpen={setIsCommandPaletteOpen} 
+        user={user} 
+        onLogout={onLogout} 
+      />
+      
       <Sidebar 
         role={user.role} 
         onLogout={onLogout} 
@@ -97,6 +114,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ user, onLogout }) => {
           onMenuClick={() => setIsMobileMenuOpen(true)} 
           theme={theme}
           onToggleTheme={toggleTheme}
+          onSearchClick={() => setIsCommandPaletteOpen(true)}
+          onLogout={onLogout}
         />
         
         <div className="flex-1 overflow-y-auto bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">

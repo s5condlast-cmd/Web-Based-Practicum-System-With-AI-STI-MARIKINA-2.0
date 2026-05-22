@@ -39,3 +39,27 @@ export interface RoadmapStep {
   isCompleted: boolean;
   isActive: boolean;
 }
+
+// AI Content Insight Review Types
+export type InsightStatus = 'pass' | 'warn' | 'fail';
+
+export interface InsightItem {
+  label: string;
+  status: InsightStatus;
+  detail?: string;
+  suggestion?: string;
+}
+
+export interface InsightCategory {
+  title: string;
+  icon: string;
+  items: InsightItem[];
+}
+
+export interface InsightReport {
+  overallScore: number;
+  summaryText: string;
+  categories: InsightCategory[];
+  manualChecks: string[];
+  analyzedAt: string;
+}

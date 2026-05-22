@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { downloadMOATemplate } from '@/src/utils/templateGenerator';
 import { Card } from '@/src/components/ui/Card';
 import { Badge } from '@/src/components/ui/Badge';
 import { Button } from '@/src/components/ui/Button';
@@ -9,66 +10,92 @@ import {
   Clock,
   AlertCircle,
   Upload,
-  Info
+  Info,
+  Download,
+  FileText
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { PaperWrapper } from '@/src/components/templates/PaperWrapper';
+import { MOAPreview } from '@/src/components/templates/MOAPreview';
+import { ComposeModal } from '@/src/components/compose/ComposeModal';
 
 export const MOA = () => {
   const [status] = useState<'Pending' | 'Approved' | 'Returned'>('Returned');
+  const [isUrgent, setIsUrgent] = useState(false);
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [activeField, setActiveField] = useState('');
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
+
+  const handleFieldClick = (label: string) => {
+    setActiveField(label);
+    setComposeOpen(true);
+  };
+
+  const handleApply = (content: string) => {
+    if (activeField) {
+      setFieldValues(prev => ({ ...prev, [activeField]: content }));
+    }
+    setComposeOpen(false);
+    setActiveField('');
+  };
+
+  const handleAutoFill = () => {
+    setFieldValues(prev => ({
+      ...prev,
+      'First Party Name': 'STI College Marikina',
+      'Second Party Name': 'Tech Solutions Inc.',
+      'Student Name': 'John Dwayne B. Guaniso',
+      'Company Address': '289 L. de Guzman Street, Concepcion I, Marikina City, 1807 Metro Manila',
+      'Date': new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    }));
+  };
 
   return (
     <div className="space-y-6 pb-12">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Upload */}
-        <div className="lg:col-span-2 space-y-6">
+        {/* Left column - Document Preview */}
+        <div className="lg:col-span-2 space-y-4">
+          <PaperWrapper 
+            title="Official MOA Template" 
+            onDownload={downloadMOATemplate} 
+            metadata={{ type: 'DOC', version: 'v1.0', size: '2.5 MB' }}
+            onAutoFill={handleAutoFill}
+          >
+            <MOAPreview fieldValues={fieldValues} onFieldClick={handleFieldClick} />
+          </PaperWrapper>
+        </div>
+
+        {/* Right sidebar */}
+        <div className="space-y-6">
           <Card title="Upload MOA Document">
             <div className="space-y-5">
-              <div className="border border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl p-8 text-center hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors cursor-pointer group">
+              <div className="border border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl p-6 text-center hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors cursor-pointer group">
                 <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
                   <Upload size={22} className="text-zinc-500 dark:text-zinc-400" />
                 </div>
                 <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Upload Signed MOA</p>
-                <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-4">PDF only · Max 20MB</p>
+                <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-4">PDF only · Max 10MB</p>
                 <Button variant="secondary" size="sm">Select File</Button>
               </div>
 
-              <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <div className="flex flex-col gap-3 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                <button 
+                  onClick={() => setIsUrgent(!isUrgent)}
+                  className={cn(
+                    "flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all border",
+                    isUrgent 
+                      ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-zinc-900 dark:border-zinc-100" 
+                      : "bg-white dark:bg-zinc-900 text-zinc-400 dark:text-zinc-500 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400"
+                  )}
+                >
+                  <AlertCircle size={14} className={cn(isUrgent ? "animate-pulse" : "")} />
+                  {isUrgent ? "High Priority Enabled" : "Mark as Urgent"}
+                </button>
                 <Button icon={<ShieldCheck size={14} />}>Submit for Processing</Button>
               </div>
             </div>
           </Card>
 
-          {/* MOA Checklist */}
-          <Card title="Document Checklist">
-            <div className="space-y-3">
-              {[
-                { text: 'All 6 pages of the MOA template are included', checked: true },
-                { text: 'Company representative has signed on the last page', checked: true },
-                { text: 'Each page is initialed by the signatory', checked: false },
-                { text: 'School coordinator signature is present', checked: true },
-                { text: 'Document is scanned in high resolution (300 DPI)', checked: false },
-              ].map((item, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <div className={cn(
-                    "w-5 h-5 rounded flex items-center justify-center shrink-0 border",
-                    item.checked 
-                      ? "bg-zinc-900 dark:bg-zinc-100 border-zinc-900 dark:border-zinc-100 text-white dark:text-zinc-950" 
-                      : "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700"
-                  )}>
-                    {item.checked && <span className="text-xs">✓</span>}
-                  </div>
-                  <p className={cn(
-                    "text-sm leading-relaxed",
-                    item.checked ? "text-zinc-600 dark:text-zinc-400" : "text-zinc-900 dark:text-zinc-100 font-medium"
-                  )}>{item.text}</p>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
-
-        {/* Status */}
-        <div className="space-y-6">
           <Card title="Review Status">
             <div className="space-y-5">
               <div className={cn(
@@ -121,7 +148,7 @@ export const MOA = () => {
               {[
                 { label: 'Required pages', value: '6' },
                 { label: 'File type', value: 'PDF' },
-                { label: 'Max size', value: '20 MB' },
+                { label: 'Max size', value: '10 MB' },
                 { label: 'Attempts', value: '2 of 3' },
               ].map((item, i) => (
                 <div key={i} className="flex justify-between items-center">
@@ -133,6 +160,15 @@ export const MOA = () => {
           </Card>
         </div>
       </div>
+      
+      <ComposeModal
+        isOpen={composeOpen}
+        onClose={() => setComposeOpen(false)}
+        documentName={activeField ? `MOA — ${activeField}` : "Memorandum of Agreement"}
+        initialContent={activeField ? (fieldValues[activeField] || '') : ''}
+        templateHints={activeField ? [activeField] : ['Party A Details', 'Party B Details', 'Terms & Conditions', 'Effective Date Range']}
+        onApply={handleApply}
+      />
     </div>
   );
 };

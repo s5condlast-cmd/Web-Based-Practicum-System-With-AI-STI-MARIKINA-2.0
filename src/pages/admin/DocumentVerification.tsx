@@ -21,10 +21,10 @@ import { Input } from '@/src/components/ui/Input';
 export const DocumentVerification: React.FC = () => {
   const navigate = useNavigate();
   const pendingDocs = [
-    { id: '1', student: 'Alice Brown', adviser: 'Dr. Smith', type: 'Journal #4', time: '2 hours ago', course: 'BSCS', status: 'escalated' },
-    { id: '2', student: 'Charlie Davis', adviser: 'Prof. Johnson', type: 'MOA Document', time: '5 hours ago', course: 'BSIT', status: 'pending_legal' },
-    { id: '3', student: 'Eva Green', adviser: 'Dr. Smith', type: 'MOA Revised', time: '1 day ago', course: 'BSCS', status: 'escalated' },
-    { id: '4', student: 'John Smith', adviser: 'Prof. Johnson', type: 'Endorsement', time: '2 days ago', course: 'BSIT', status: 'pending_admin' },
+    { id: '1', student: 'Alice Brown', adviser: 'Dr. Smith', type: 'Journal #4', time: '2 hours ago', course: '__BSIT 402_401__', status: 'escalated' },
+    { id: '2', student: 'Charlie Davis', adviser: 'Prof. Johnson', type: 'MOA Document', time: '5 hours ago', course: 'BSIT 402', status: 'pending_legal' },
+    { id: '3', student: 'Eva Green', adviser: 'Dr. Smith', type: 'MOA Revised', time: '1 day ago', course: '__BSIT 402_401__', status: 'escalated' },
+    { id: '4', student: 'John Smith', adviser: 'Prof. Johnson', type: 'Endorsement', time: '2 days ago', course: 'BSIT 402', status: 'pending_admin' },
   ];
 
   return (

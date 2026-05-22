@@ -1,189 +1,118 @@
 import React, { useState } from 'react';
+import { downloadJournalTemplate } from '@/src/utils/templateGenerator';
 import { Card } from '@/src/components/ui/Card';
 import { Badge } from '@/src/components/ui/Badge';
 import { Button } from '@/src/components/ui/Button';
-import { Input } from '@/src/components/ui/Input';
 import { 
   Send, 
-  Sparkles, 
-  Mic,
-  MicOff,
-  RefreshCw,
   MessageSquare,
   CheckCircle2,
   Clock,
-  AlertCircle
+  AlertCircle,
+  Upload,
+  FileUp
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { PaperWrapper } from '@/src/components/templates/PaperWrapper';
+import { JournalPreview } from '@/src/components/templates/JournalPreview';
+import { ComposeModal } from '@/src/components/compose/ComposeModal';
 
 export const Journal: React.FC = () => {
-  const terms = ['Prelim', 'Midterm', 'Pre-Finals', 'Finals'] as const;
-  const [activeTerm, setActiveTerm] = useState<number>(0);
-  const [isRecording, setIsRecording] = useState(false);
-  const [isImproving, setIsImproving] = useState(false);
-  const [content, setContent] = useState('');
-  const [summaries, setSummaries] = useState<{a: string, b: string} | null>(null);
-  const [isGenerating, setIsGenerating] = useState(false);
+  const milestones = ['Prelim', 'Midterm', 'Pre-finals', 'Finals'] as const;
+  const [activeTab, setActiveTab] = useState<number>(0);
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [activeField, setActiveField] = useState('');
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
+
+  const handleFieldClick = (label: string) => {
+    setActiveField(label);
+    setComposeOpen(true);
+  };
+
+  const handleApply = (content: string) => {
+    if (activeField) {
+      setFieldValues(prev => ({ ...prev, [activeField]: content }));
+    }
+    setComposeOpen(false);
+    setActiveField('');
+  };
+
+  const handleAutoFill = () => {
+    setFieldValues(prev => ({
+      ...prev,
+      'Student Name': 'John Dwayne B. Guaniso',
+      'Program & Section': 'BSIT 401',
+      'Company Name': 'Tech Solutions Inc.',
+      'Training Supervisor': 'Ms. Jane Doe'
+    }));
+  };
 
   const history = [
     { term: 'Prelim', date: 'Oct 20, 2024', status: 'Approved' },
     { term: 'Midterm', date: 'Nov 15, 2024', status: 'Pending' },
-    { term: 'Pre-Finals', date: '—', status: 'Missing' },
+    { term: 'Pre-finals', date: '—', status: 'Missing' },
     { term: 'Finals', date: '—', status: 'Missing' },
   ];
-
-  const handleRecord = () => {
-    if (isRecording) {
-      setIsRecording(false);
-      setIsGenerating(true);
-      setTimeout(() => {
-        setSummaries({
-          a: "Focused on database optimization using eager loading to reduce latency. Improved the dashboard user experience by 40% while implementing the PDF reporting module.",
-          b: "Addressed system bottlenecks by refactoring SQL queries and adding indexes. Began integration of the jsPDF library for automated document generation."
-        });
-        setIsGenerating(false);
-      }, 2000);
-    } else {
-      setIsRecording(true);
-      setSummaries(null);
-    }
-  };
-
-  const handleImprove = () => {
-    setIsGenerating(true);
-    setIsImproving(true);
-    setTimeout(() => {
-      setSummaries({
-        a: "During this period, I optimized legacy database architectures by implementing eager loading and strategic indexing, achieving a 40% reduction in query times.",
-        b: "I mitigated performance issues by refactoring complex SQL joins and spearheaded a comprehensive reporting system using jsPDF."
-      });
-      setIsGenerating(false);
-      setIsImproving(false);
-    }, 1500);
-  };
-
-  const selectSummary = (version: 'a' | 'b') => {
-    if (summaries) {
-      const selected = version === 'a' ? summaries.a : summaries.b;
-      setContent(prev => prev + (prev ? '\n\n' : '') + selected);
-      setSummaries(null);
-    }
-  };
 
   return (
     <div className="space-y-6 pb-12">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Editor */}
-        <div className="lg:col-span-2 space-y-5">
+        {/* Editor and Document Preview */}
+        <div className="lg:col-span-2 space-y-4">
+          <PaperWrapper 
+            title={`Official Journal Template — ${milestones[activeTab]}`} 
+            onDownload={downloadJournalTemplate} 
+            metadata={{ type: 'DOCX', version: 'v1.0', size: '280 KB' }}
+            onAutoFill={handleAutoFill}
+          >
+            <JournalPreview fieldValues={fieldValues} onFieldClick={handleFieldClick} />
+          </PaperWrapper>
+        </div>
+
+        {/* Right sidebar */}
+        <div className="space-y-6">
           <Card 
-            title={`${terms[activeTerm]} Journal`}
+            title={milestones[activeTab]}
             action={
               <div className="flex gap-1.5">
-                {terms.map((term, idx) => (
+                {milestones.map((m, idx) => (
                   <button
-                    key={term}
-                    onClick={() => setActiveTerm(idx)}
+                    key={m}
+                    onClick={() => setActiveTab(idx)}
                     className={cn(
-                      "px-2.5 h-7 rounded-lg flex items-center justify-center text-xs font-medium transition-colors whitespace-nowrap",
-                      activeTerm === idx 
+                      "px-2.5 h-7 rounded-lg flex items-center justify-center text-[10px] font-medium transition-colors whitespace-nowrap",
+                      activeTab === idx 
                         ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950' 
                         : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                     )}
                   >
-                    {term}
+                    {m.split(' (')[0]}
                   </button>
                 ))}
               </div>
             }
           >
             <div className="space-y-5">
-              {/* AI toolbar */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl border border-zinc-100 dark:border-zinc-800">
-                <div className="flex items-center gap-3 flex-1">
-                  <div className={cn(
-                    "w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors",
-                    isRecording ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 animate-pulse" : "bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700"
-                  )}>
-                    {isRecording ? <MicOff size={18} /> : <Mic size={18} />}
-                  </div>
-                  <div>
-                    <p className="text-xs text-zinc-400 dark:text-zinc-500">Hub Logic</p>
-                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Speech to Summary</p>
-                  </div>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed bg-zinc-50 dark:bg-zinc-800/50 p-3 rounded-lg border border-zinc-100 dark:border-zinc-800">
+                Weekly journals document your daily activities, challenges, and learnings. Submit your compiled journal entries for the {milestones[activeTab]} period.
+              </p>
+
+              <div className="border border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl p-6 text-center hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors cursor-pointer group">
+                <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
+                  <Upload size={22} className="text-zinc-500 dark:text-zinc-400" />
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button 
-                    variant={isRecording ? "primary" : "secondary"} size="sm"
-                    onClick={handleRecord} disabled={isGenerating}
-                  >
-                    {isRecording ? "Stop" : "Dictate"}
-                  </Button>
-                  <Button 
-                    variant="secondary" size="sm"
-                    icon={<Sparkles size={14} className={isImproving ? "animate-spin" : ""} />}
-                    onClick={handleImprove} disabled={!content || isImproving || isGenerating}
-                  >
-                    Refine
-                  </Button>
-                </div>
+                <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Upload Digitized Journal</p>
+                <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-4">PDF preferred · Max 10MB</p>
+                <Button variant="secondary" size="sm">Select File</Button>
               </div>
 
-              {/* Loading */}
-              {isGenerating && (
-                <div className="p-6 border border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl flex flex-col items-center justify-center gap-2">
-                  <RefreshCw className="animate-spin text-zinc-400" size={20} />
-                  <span className="text-xs text-zinc-400">Processing...</span>
-                </div>
-              )}
-
-              {/* AI options */}
-              {summaries && (
-                <div className="space-y-3">
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-                    <Sparkles size={13} /> Pick one:
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {(['a', 'b'] as const).map((key, idx) => (
-                      <button
-                        key={key}
-                        onClick={() => selectSummary(key)}
-                        className="p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl hover:border-zinc-900 dark:hover:border-zinc-400 cursor-pointer transition-all text-left group"
-                      >
-                        <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mb-2 font-medium">Option {idx + 1}</p>
-                        <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed group-hover:text-zinc-900 dark:group-hover:text-zinc-100">{summaries[key]}</p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Textarea */}
-              <Input 
-                label="Journal Narrative" 
-                as="textarea" 
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Your recorded summary will appear here for final editing..." 
-                className="h-[300px]" 
-              />
-
-              {/* Footer */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-4 border-t border-zinc-100 dark:border-zinc-800 gap-3">
-                <span className="text-xs text-zinc-400">
-                  {content.split(/\s+/).filter(x => x).length} words
-                </span>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setContent('')}>Clear</Button>
-                  <Button variant="primary" size="sm" icon={<Send size={14} />}>Submit {terms[activeTerm]}</Button>
-                </div>
+              <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                <Button id="btn-submit-journal" icon={<Send size={14} />}>Submit {milestones[activeTab]} Journal</Button>
               </div>
             </div>
           </Card>
-        </div>
 
-        {/* History sidebar */}
-        <div className="space-y-5">
-          <Card title="History">
+          <Card title="Submission History">
             <div className="space-y-1">
               {history.map((item, i) => (
                 <div key={i} className="p-3 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors space-y-2">
@@ -211,11 +140,20 @@ export const Journal: React.FC = () => {
 
           <Card className="bg-zinc-50 dark:bg-zinc-800/50 border-zinc-100 dark:border-zinc-800" title="Adviser Note">
             <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              Journals must be submitted after reaching 300 practicum hours.
+              Journals are locked until you reach the required hour milestones for each entry period.
             </p>
           </Card>
         </div>
       </div>
+      
+      <ComposeModal
+        isOpen={composeOpen}
+        onClose={() => setComposeOpen(false)}
+        documentName={activeField ? `Journal — ${activeField}` : "Practicum Journal"}
+        initialContent={activeField ? (fieldValues[activeField] || '') : ''}
+        templateHints={activeField ? [activeField] : ['Objectives', 'Activities Performed', 'Challenges', 'Learnings', 'Next Week Plan']}
+        onApply={handleApply}
+      />
     </div>
   );
 };

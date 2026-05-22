@@ -29,7 +29,7 @@ export const StatCard: React.FC<StatCardProps> = ({ label, value, icon, trend, c
       </div>
       <div className="flex flex-col relative z-10">
         <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-0.5">{label}</span>
-        <span className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-950 leading-none">{value}</span>
+        <span className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">{value}</span>
       </div>
     </div>
   );

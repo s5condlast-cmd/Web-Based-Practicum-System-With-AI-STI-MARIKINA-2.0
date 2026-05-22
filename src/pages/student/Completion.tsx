@@ -9,29 +9,45 @@ import {
   Clock,
   CheckCircle2,
   Award,
-  Lock
+  Lock,
+  FileText,
+  Download
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { PaperWrapper } from '@/src/components/templates/PaperWrapper';
+import { CompletionPreview } from '@/src/components/templates/CompletionPreview';
 
 export const Completion = () => {
   const [status] = useState<'Locked' | 'Pending' | 'Approved'>('Locked');
 
   return (
     <div className="space-y-6 pb-12">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          {/* Letter of Recognition */}
-          <Card title="Letter of Recognition">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        {/* Left column - Document Preview */}
+        <div className="lg:col-span-2">
+          <PaperWrapper 
+            title="Official Completion Certificate" 
+            onDownload={() => {}} 
+            metadata={{ type: 'PDF', version: 'v1.0', size: '1.5 MB' }}
+          >
+            <CompletionPreview />
+          </PaperWrapper>
+        </div>
+
+        {/* Right sidebar */}
+        <div className="space-y-6">
+          {/* Letter of Recognition Upload */}
+          <Card title="Upload Letter of Recognition">
             <div className="space-y-5">
               <div className="flex items-start gap-3 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg border border-zinc-100 dark:border-zinc-800">
                 <Award size={16} className="text-zinc-400 mt-0.5 shrink-0" />
                 <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                  The Letter of Recognition is issued by your host company acknowledging the completion of your OJT. Upload the scanned copy once received.
+                  Issued by your host company acknowledging the completion of your OJT.
                 </p>
               </div>
 
               <div className={cn(
-                "border border-dashed rounded-xl p-8 text-center transition-colors relative overflow-hidden",
+                "border border-dashed rounded-xl p-6 text-center transition-colors relative overflow-hidden",
                 status === 'Locked' 
                   ? "border-zinc-200 dark:border-zinc-800 cursor-not-allowed" 
                   : "border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-600 cursor-pointer group"
@@ -39,37 +55,26 @@ export const Completion = () => {
                 {status === 'Locked' && (
                   <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/80 dark:bg-zinc-950/80 backdrop-blur-[1px]">
                     <Lock size={24} className="text-zinc-300 dark:text-zinc-600 mb-2" />
-                    <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500">Available after OJT completion</span>
+                    <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500">Unlocks at 460 hours</span>
                   </div>
                 )}
                 <div className="relative z-10">
                   <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl flex items-center justify-center mx-auto mb-3">
                     <Upload size={22} className="text-zinc-500 dark:text-zinc-400" />
                   </div>
-                  <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Upload Letter of Recognition</p>
-                  <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-4">PDF only · Max 5MB</p>
+                  <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Upload Recognition Letter</p>
+                  <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-4">PDF only · Max 10MB</p>
                   <Button variant="secondary" size="sm" disabled={status === 'Locked'}>Select File</Button>
                 </div>
-              </div>
-
-              <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
-                <Button disabled={status === 'Locked'}>Submit Letter</Button>
               </div>
             </div>
           </Card>
 
-          {/* Certification */}
-          <Card title="OJT Certification">
+          {/* OJT Certification Upload */}
+          <Card title="Upload OJT Certification">
             <div className="space-y-5">
-              <div className="flex items-start gap-3 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg border border-zinc-100 dark:border-zinc-800">
-                <Award size={16} className="text-zinc-400 mt-0.5 shrink-0" />
-                <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                  The OJT Certification is the official document certifying that you have successfully completed the required practicum hours. Upload the scanned signed copy.
-                </p>
-              </div>
-
               <div className={cn(
-                "border border-dashed rounded-xl p-8 text-center transition-colors relative overflow-hidden",
+                "border border-dashed rounded-xl p-6 text-center transition-colors relative overflow-hidden",
                 status === 'Locked' 
                   ? "border-zinc-200 dark:border-zinc-800 cursor-not-allowed" 
                   : "border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-600 cursor-pointer group"
@@ -77,7 +82,6 @@ export const Completion = () => {
                 {status === 'Locked' && (
                   <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/80 dark:bg-zinc-950/80 backdrop-blur-[1px]">
                     <Lock size={24} className="text-zinc-300 dark:text-zinc-600 mb-2" />
-                    <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500">Available after OJT completion</span>
                   </div>
                 )}
                 <div className="relative z-10">
@@ -85,19 +89,13 @@ export const Completion = () => {
                     <Upload size={22} className="text-zinc-500 dark:text-zinc-400" />
                   </div>
                   <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">Upload OJT Certification</p>
-                  <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-4">PDF only · Max 5MB</p>
+                  <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-4">PDF only · Max 10MB</p>
                   <Button variant="secondary" size="sm" disabled={status === 'Locked'}>Select File</Button>
                 </div>
               </div>
-
-              <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
-                <Button disabled={status === 'Locked'}>Submit Certification</Button>
-              </div>
             </div>
           </Card>
-        </div>
 
-        <div className="space-y-6">
           <Card title="Completion Status">
             <div className="space-y-4">
               {[
@@ -127,7 +125,7 @@ export const Completion = () => {
             <div className="space-y-3">
               {[
                 { label: 'File type', value: 'PDF' },
-                { label: 'Max size', value: '5 MB each' },
+                { label: 'Max size', value: '10 MB each' },
                 { label: 'Status', value: 'Locked' },
                 { label: 'Prerequisite', value: '460 hours' },
               ].map((item, i) => (

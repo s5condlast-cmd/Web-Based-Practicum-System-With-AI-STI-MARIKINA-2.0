@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { downloadResumeTemplate } from '@/src/utils/templateGenerator';
 import { Card } from '@/src/components/ui/Card';
 import { Badge } from '@/src/components/ui/Badge';
 import { Button } from '@/src/components/ui/Button';
@@ -10,21 +11,64 @@ import {
   AlertCircle,
   Upload,
   Info,
-  FileText
+  FileText,
+  Download
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { PaperWrapper } from '@/src/components/templates/PaperWrapper';
+import { ResumePreview } from '@/src/components/templates/ResumePreview';
+import { ComposeModal } from '@/src/components/compose/ComposeModal';
 
 export const Resume = () => {
   const [status] = useState<'Pending' | 'Approved' | 'Returned'>('Pending');
+  const [isUrgent, setIsUrgent] = useState(false);
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [activeField, setActiveField] = useState('');
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
+
+  const handleFieldClick = (label: string) => {
+    setActiveField(label);
+    setComposeOpen(true);
+  };
+
+  const handleApply = (content: string) => {
+    if (activeField) {
+      setFieldValues(prev => ({ ...prev, [activeField]: content }));
+    }
+    setComposeOpen(false);
+    setActiveField('');
+  };
+
+  const handleAutoFill = () => {
+    setFieldValues(prev => ({
+      ...prev,
+      'Full Name': 'John Dwayne B. Guaniso',
+      'Contact Info': 'student@practicum.edu | (0912) 345-6789',
+      'Address': '289 L. de Guzman Street, Concepcion I, Marikina City, 1807 Metro Manila',
+      'Degree Program': 'Bachelor of Science in Information Technology'
+    }));
+  };
 
   return (
     <div className="space-y-6 pb-12">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Upload area */}
-        <div className="lg:col-span-2 space-y-6">
+        {/* Left column - Document Preview */}
+        <div className="lg:col-span-2 space-y-4">
+          <PaperWrapper 
+            title="Official Resume Template" 
+            onDownload={downloadResumeTemplate} 
+            metadata={{ type: 'DOCX', version: 'v1.0', size: '320 KB' }}
+            onAutoFill={handleAutoFill}
+          >
+            <ResumePreview fieldValues={fieldValues} onFieldClick={handleFieldClick} />
+          </PaperWrapper>
+        </div>
+
+        {/* Right sidebar */}
+        <div className="space-y-6">
           <Card title="Upload Resume">
             <div className="space-y-5">
-              <div className="border border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl p-8 text-center hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors cursor-pointer group">
+              <div className="border border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl p-6 text-center hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors cursor-pointer group">
                 <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
                   <Upload size={22} className="text-zinc-500 dark:text-zinc-400" />
                 </div>
@@ -33,33 +77,24 @@ export const Resume = () => {
                 <Button variant="secondary" size="sm">Select File</Button>
               </div>
 
-              <div className="flex justify-end pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <div className="flex flex-col gap-3 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                <button 
+                  onClick={() => setIsUrgent(!isUrgent)}
+                  className={cn(
+                    "flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all border",
+                    isUrgent 
+                      ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-zinc-900 dark:border-zinc-100" 
+                      : "bg-white dark:bg-zinc-900 text-zinc-400 dark:text-zinc-500 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400"
+                  )}
+                >
+                  <AlertCircle size={14} className={cn(isUrgent ? "animate-pulse" : "")} />
+                  {isUrgent ? "High Priority Enabled" : "Mark as Urgent"}
+                </button>
                 <Button id="btn-submit-resume">Submit for Review</Button>
               </div>
             </div>
           </Card>
 
-          {/* Guidelines - fills empty space */}
-          <Card title="Resume Guidelines">
-            <div className="space-y-3">
-              {[
-                'Include your full legal name, contact details, and student ID',
-                'List your educational background in reverse chronological order',
-                'Add any relevant skills, certifications, or seminars attended',
-                'Ensure the document is properly formatted (no spelling errors)',
-                'Save as PDF before uploading — other formats are not accepted',
-              ].map((tip, i) => (
-                <div key={i} className="flex gap-3 items-start">
-                  <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500 mt-0.5 tabular-nums w-5 shrink-0">{i + 1}.</span>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{tip}</p>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
-
-        {/* Status sidebar */}
-        <div className="space-y-6">
           <Card title="Status">
             <div className="space-y-5">
               <div className={cn(
@@ -110,6 +145,7 @@ export const Resume = () => {
               {[
                 { label: 'File type', value: 'PDF' },
                 { label: 'Max size', value: '10 MB' },
+                { label: 'Template', value: 'Available ←' },
                 { label: 'Attempts', value: '1 of 3' },
                 { label: 'Deadline', value: 'May 15, 2026' },
               ].map((item, i) => (
@@ -122,6 +158,15 @@ export const Resume = () => {
           </Card>
         </div>
       </div>
+      
+      <ComposeModal
+        isOpen={composeOpen}
+        onClose={() => setComposeOpen(false)}
+        documentName={activeField ? `Resume — ${activeField}` : "Resume"}
+        initialContent={activeField ? (fieldValues[activeField] || '') : ''}
+        templateHints={activeField ? [activeField] : ['Personal Information', 'Educational Background', 'Skills & Competencies', 'Work Experience', 'References']}
+        onApply={handleApply}
+      />
     </div>
   );
 };

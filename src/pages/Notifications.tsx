@@ -12,14 +12,28 @@ import {
   Trash2
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { User as UserType } from '@/src/types';
 
-export const Notifications: React.FC = () => {
-  const alerts = [
+interface NotificationsProps {
+  user: UserType | null;
+}
+
+export const Notifications: React.FC<NotificationsProps> = ({ user }) => {
+  const studentAlerts = [
     { type: 'ai', title: 'AI Analysis Alert', msg: 'Your Journal #4 was flagged for low technical detail. Expand your descriptions to meet compliance.', time: '10m ago' },
     { type: 'feedback', title: 'Dr. Smith Approved', msg: 'Memorandum of Agreement validated. You may now proceed with DTR logging for Cycle B.', time: '2h ago' },
     { type: 'system', title: 'Deadline Warning', msg: 'The window for Week 8 DTR submission expires in 24 hours. Ensure all logs match your journal.', time: '5h ago' },
     { type: 'ai', title: 'Compliance Scan Complete', msg: 'System check for DTR October 2023 passed successfully. Sent to adviser.', time: 'Yesterday' },
   ];
+
+  const adviserAlerts = [
+    { type: 'ai', title: 'AI Flag: Suspicious DTR', msg: 'Student Mark Reyes submitted a DTR with unusual weekend hours. Review recommended.', time: '15m ago' },
+    { type: 'system', title: 'New Submissions', msg: '5 new student journals are pending your review and approval.', time: '1h ago' },
+    { type: 'feedback', title: 'Admin Verification', msg: 'Admin has verified the MOA for TechCorp Solutions.', time: '3h ago' },
+    { type: 'ai', title: 'Weekly Summary Ready', msg: 'AI has generated the weekly compliance report for your 45 assigned students.', time: '1d ago' },
+  ];
+
+  const alerts = user?.role === 'adviser' ? adviserAlerts : studentAlerts;
 
   return (
     <div className="space-y-8 pb-12">

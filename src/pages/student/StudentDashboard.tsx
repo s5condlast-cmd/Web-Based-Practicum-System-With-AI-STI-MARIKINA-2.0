@@ -27,7 +27,7 @@ const requirements = [
   { label: 'MOA', value: 'Approved', icon: UsersIcon, status: 'done', link: '/student/moa', phase: 'Before OJT' },
   { label: 'Endorsement', value: 'Pending', icon: ClipboardCheckIcon, status: 'pending', link: '/student/endorsement', phase: 'Before OJT' },
   // In OJT
-  { label: 'Journal', value: '1 of 4', icon: BookOpenIcon, status: 'progress', link: '/student/journal', phase: 'In OJT' },
+  { label: 'Journal', value: 'Prelim', icon: BookOpenIcon, status: 'progress', link: '/student/journal', phase: 'In OJT' },
   { label: 'DTR', value: 'Not Started', icon: CalendarIcon, status: 'empty', link: '/student/dtr', phase: 'In OJT' },
   { label: 'Training Plan', value: 'Not Started', icon: ClipboardListIcon, status: 'empty', link: '/student/training-plan', phase: 'In OJT' },
   // Final

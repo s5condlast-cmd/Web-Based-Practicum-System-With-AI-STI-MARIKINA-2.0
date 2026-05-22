@@ -73,25 +73,48 @@ export const Profile: React.FC<ProfileProps> = ({ user }) => {
             </div>
           </Card>
 
-          <Card title="Practicum Details">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-               <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide block">Host Company</span>
-                  <div className="flex items-center gap-2">
-                     <BuildingIcon size={16} className="text-zinc-900 dark:text-zinc-100" />
-                     <span className="text-sm font-bold">TechCorp Solutions</span>
-                  </div>
-               </div>
-               <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide block">Total Target</span>
-                  <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">400 Hours</span>
-               </div>
-               <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide block">Cycle Code</span>
-                  <Badge variant="outline">2024-C2-REG</Badge>
-               </div>
-            </div>
-          </Card>
+          {user?.role === 'student' && (
+            <Card title="Practicum Details">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                 <div className="space-y-1">
+                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide block">Host Company</span>
+                    <div className="flex items-center gap-2">
+                       <BuildingIcon size={16} className="text-zinc-900 dark:text-zinc-100" />
+                       <span className="text-sm font-bold">TechCorp Solutions</span>
+                    </div>
+                 </div>
+                 <div className="space-y-1">
+                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide block">Total Target</span>
+                    <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">400 Hours</span>
+                 </div>
+                 <div className="space-y-1">
+                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide block">Cycle Code</span>
+                    <Badge variant="outline">2024-C2-REG</Badge>
+                 </div>
+              </div>
+            </Card>
+          )}
+
+          {user?.role === 'adviser' && (
+            <Card title="Advisory Overview">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                 <div className="space-y-1">
+                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide block">Assigned Sections</span>
+                    <div className="flex items-center gap-2">
+                       <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">IT401, IT402, CS401</span>
+                    </div>
+                 </div>
+                 <div className="space-y-1">
+                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide block">Total Students</span>
+                    <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">45 Active</span>
+                 </div>
+                 <div className="space-y-1">
+                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide block">Primary Role</span>
+                    <Badge variant="outline">Practicum Coordinator</Badge>
+                 </div>
+              </div>
+            </Card>
+          )}
 
           {user?.role === 'student' && (
             <Card title="Detailed Requirements Record">

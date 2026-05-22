@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import { GraduationCap, User, Lock, LogIn, ShieldCheck, ArrowLeft, RotateCcw, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { Card } from '@/src/components/ui/Card';
 import { Input } from '@/src/components/ui/Input';
 import { Role } from '@/src/types';
 import { motion, AnimatePresence } from 'motion/react';
+import { toast } from 'sonner';
 
 interface LoginProps {
   onLogin: (role: Role, username: string) => void;
@@ -18,6 +20,13 @@ const OTP_LENGTH = 6;
 const RESEND_COOLDOWN = 30; // seconds
 
 export const Login: React.FC<LoginProps> = ({ onLogin }) => {
+  const [searchParams] = useSearchParams();
+  const roleParam = searchParams.get('role');
+  
+  let authTitle = 'Authentication';
+  if (roleParam === 'student') authTitle = 'Student Authentication';
+  else if (roleParam === 'faculty') authTitle = 'Faculty & Admin Authentication';
+
   // ── Credentials state ──
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -155,6 +164,7 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
     // Success
     setOtpSuccess(true);
+    toast.success('Successfully authenticated');
     setTimeout(() => {
       if (pendingRole && pendingUsername) {
         onLogin(pendingRole, pendingUsername);
@@ -229,7 +239,7 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
                     <GraduationCap size={44} strokeWidth={1.5} />
                   </div>
                   <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight mb-2">
-                    Authentication
+                    {authTitle}
                   </h1>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">
                     {isSignUp ? 'Create your account to continue' : 'Sign in to access your portal'}
@@ -300,13 +310,13 @@ export const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 </form>
 
                 <div className="mt-8 pt-8 border-t border-zinc-100 dark:border-zinc-800/50 flex justify-center">
-                  <button
-                    type="button"
+                  <Link
+                    to="/forgot-password"
                     className="group flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors uppercase tracking-widest"
                   >
                     <Lock size={12} className="group-hover:-rotate-12 transition-transform" />
                     <span>Forgot Password?</span>
-                  </button>
+                  </Link>
                 </div>
               </motion.div>
             )}

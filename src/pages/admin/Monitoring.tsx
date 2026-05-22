@@ -18,9 +18,9 @@ import { motion } from 'motion/react';
 
 export const Monitoring: React.FC = () => {
   const atRisk = [
-    { name: 'Alice Brown', issue: 'Missing DTR (2 weeks)', course: 'BSCS', due: '2026-05-01' },
-    { name: 'Bob White', issue: 'Returned MOA (Pending)', course: 'BSIT', due: '2026-05-05' },
-    { name: 'Charlie Green', issue: 'Incomplete Journal', course: 'BSCS', due: '2026-04-30' },
+    { name: 'Alice Brown', issue: 'Missing DTR (2 weeks)', course: 'BSIT401', due: '2026-05-01' },
+    { name: 'Bob White', issue: 'Returned MOA (Pending)', course: 'BSIT402', due: '2026-05-05' },
+    { name: 'Charlie Green', issue: 'Incomplete Journal', course: 'BSIT401', due: '2026-04-30' },
   ];
 
   return (
@@ -112,22 +112,29 @@ export const Monitoring: React.FC = () => {
          
          <Card title="Recent Alerts" footer={<Button variant="outline" size="sm" className="w-full">View System Log</Button>}>
             <div className="space-y-4">
-               <div className="flex gap-3">
-                  <div className="mt-1 p-1 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded text-black dark:text-zinc-950">
+               <div className="flex gap-3 p-3 bg-zinc-50 dark:bg-zinc-900 rounded-xl border-l-4 border-l-zinc-900 dark:border-l-zinc-100 border border-zinc-100 dark:border-zinc-800/50">
+                  <div className="mt-1 p-1 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded text-black dark:text-zinc-100 shrink-0">
                      <AlertTriangle size={12} />
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col flex-1">
                      <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase">MOA Breach Detected</span>
-                     <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-normal">5 students missed the mandatory insurance filing deadline for Cycle B.</p>
+                     <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-normal mb-2">5 students missed the mandatory insurance filing deadline for Cycle B.</p>
+                     <button className="self-start flex items-center gap-1 text-[10px] font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wide hover:underline group">
+                       View Students <ChevronRight size={10} className="group-hover:translate-x-0.5 transition-transform" />
+                     </button>
                   </div>
                </div>
-               <div className="flex gap-3">
-                  <div className="mt-1 p-1 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded text-zinc-600 dark:text-zinc-400">
+               <div className="flex gap-3 p-3 bg-zinc-50 dark:bg-zinc-900 rounded-xl border-l-4 border-l-zinc-300 dark:border-l-zinc-600 border border-zinc-100 dark:border-zinc-800/50">
+                  <div className="mt-1 p-1 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded text-zinc-600 dark:text-zinc-400 shrink-0">
                      <GraduationCap size={12} />
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col flex-1">
                      <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase">Adviser Request</span>
-                     <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-normal">Prof Mike Ross requested an extension for review deadlines.</p>
+                     <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-normal mb-2">Prof Mike Ross requested an extension for review deadlines.</p>
+                     <div className="flex gap-2">
+                       <button className="px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-bold uppercase tracking-wide hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors">Respond</button>
+                       <button className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 text-[10px] font-bold uppercase tracking-wide hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">Dismiss</button>
+                     </div>
                   </div>
                </div>
             </div>
@@ -140,8 +147,8 @@ export const Monitoring: React.FC = () => {
                    <input className="w-full bg-zinc-100 dark:bg-zinc-800 border-none rounded-lg p-2.5 pl-9 text-xs font-medium placeholder:text-zinc-400 dark:text-zinc-500 outline-none" placeholder="Search students, faculty..." />
                 </div>
                 <div className="flex flex-wrap gap-2">
-                   {['BSCS', 'BSIT', 'Batch 2024', 'Late DTR'].map((tag, i) => (
-                      <button key={i} className="px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800/50 text-[10px] font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 hover:bg-zinc-900 dark:bg-zinc-100 hover:text-white dark:text-zinc-950 transition-all">{tag}</button>
+                   {['BSIT401', 'BSIT402', 'Batch 2026', 'Late DTR'].map((tag, i) => (
+                      <button key={i} className="px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800/50 text-[10px] font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 hover:bg-zinc-900 dark:hover:bg-zinc-100 hover:text-white dark:hover:text-zinc-950 transition-all">{tag}</button>
                    ))}
                 </div>
              </div>
